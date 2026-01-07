@@ -1,0 +1,569 @@
+
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OBE作业管理系统 - 2026版</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-in {
+      animation: slideIn 0.5s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
+<!-- 登录页面容器 -->
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-800 p-4" id="login-page">
+<div class="bg-white/95 backdrop-blur-md p-10 rounded-3xl shadow-2xl w-full max-w-md space-y-8 animate-slide-in">
+<div class="text-center">
+<div class="inline-flex p-4 bg-blue-100 rounded-2xl mb-4">
+<span class="iconify text-4xl text-blue-600" data-icon="material-symbols:school-outline"></span>
+</div>
+<h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">OBE作业管理系统</h1>
+<p class="text-slate-500 mt-2">今天是 2026年01月06日</p>
+</div>
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1">工号/学号</label>
+<input class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all" id="username" placeholder="请输入您的账号" type="text"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1">登录密码</label>
+<input class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all" id="password" placeholder="••••••••" type="password"/>
+</div>
+<div class="grid grid-cols-3 gap-3 pt-2">
+<button class="py-2.5 px-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-sm font-medium transition-colors border border-blue-200" onclick="handleLogin('student')">学生登录</button>
+<button class="py-2.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium transition-colors border border-indigo-200" onclick="handleLogin('teacher')">教师登录</button>
+<button class="py-2.5 px-2 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-lg text-sm font-medium transition-colors border border-slate-200" onclick="handleLogin('admin')">管理员</button>
+</div>
+</div>
+<p class="text-xs text-center text-slate-400">© 2026 OBE课程中心 · 持续改进 · 成果导向</p>
+</div>
+</div>
+<!-- 主体系统框架 (默认隐藏) -->
+<div class="hidden flex h-screen overflow-hidden" id="main-system">
+<!-- 侧边栏 -->
+<aside class="w-64 bg-slate-900 text-white flex flex-col">
+<div class="p-6 border-b border-slate-800 flex items-center gap-3">
+<span class="iconify text-3xl text-blue-400" data-icon="material-symbols:dashboard-customize-outline"></span>
+<span class="font-bold text-lg tracking-tight">OBE System</span>
+</div>
+<nav class="flex-1 p-4 space-y-2 mt-4" id="nav-menu">
+<!-- 导航项将根据角色动态注入 -->
+</nav>
+<div class="p-4 border-t border-slate-800">
+<button class="flex items-center gap-3 text-slate-400 hover:text-white transition-colors w-full p-3 rounded-xl hover:bg-slate-800" onclick="logout()">
+<span class="iconify" data-icon="material-symbols:logout"></span>
+<span>退出系统</span>
+</button>
+</div>
+</aside>
+<!-- 主展示区 -->
+<main class="flex-1 overflow-y-auto bg-slate-50">
+<!-- 顶栏 -->
+<header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+<div>
+<h2 class="text-xl font-bold text-slate-800" id="page-title">数据概览</h2>
+<p class="text-xs text-slate-400 mt-1">当前日期：2026年01月06日</p>
+</div>
+<div class="flex items-center gap-6">
+<button class="relative p-2 text-slate-400 hover:text-blue-600 transition-colors">
+<span class="iconify text-2xl" data-icon="material-symbols:notifications-outline"></span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+</button>
+<div class="flex items-center gap-3 pl-6 border-l border-slate-200">
+<div class="text-right">
+<p class="text-sm font-semibold" id="user-display-name">张三</p>
+<p class="text-xs text-blue-600 font-medium" id="user-role-badge">学生</p>
+</div>
+<img alt="User Avatar" class="w-10 h-10 rounded-full border-2 border-slate-100" id="1" src="https://modao.cc/agent-py/media/generated_images/2026-01-06/ee24a05598ef4013a59e8f80883b475a.jpg"/>
+</div>
+</div>
+</header>
+<!-- 动态内容区 -->
+<div class="p-8 pb-20" id="content-area">
+<!-- 初始仪表盘 -->
+</div>
+</main>
+</div>
+<script>
+    const state = {
+      role: '',
+      activeMenu: 'dashboard'
+    };
+
+    const rolesConfig = {
+      student: {
+        name: '张学深',
+        roleName: '本科学生',
+        menus: [
+          { id: 'dashboard', icon: 'material-symbols:grid-view', label: '我的主页' },
+          { id: 'tasks', icon: 'material-symbols:assignment-add-outline', label: '作业列表' },
+          { id: 'scores', icon: 'material-symbols:military-tech-outline', label: '能力图谱' }
+        ]
+      },
+      teacher: {
+        name: '李教名',
+        roleName: '核心教师',
+        menus: [
+          { id: 'dashboard', icon: 'material-symbols:analytics-outline', label: '教学统计' },
+          { id: 'assign', icon: 'material-symbols:edit-document-outline', label: '发布作业' },
+          { id: 'grading', icon: 'material-symbols:check-circle-outline', label: '作业批改' }
+        ]
+      },
+      admin: {
+        name: '周管理员',
+        roleName: '系统管理员',
+        menus: [
+          { id: 'dashboard', icon: 'material-symbols:settings-input-component-outline', label: '系统监控' },
+          { id: 'users', icon: 'material-symbols:group-outline', label: '用户管理' },
+          { id: 'logs', icon: 'material-symbols:list-alt-rounded', label: '系统日志' }
+        ]
+      }
+    };
+
+    function handleLogin(role) {
+      state.role = role;
+      document.getElementById('login-page').className = 'hidden';
+      document.getElementById('main-system').classList.remove('hidden');
+      renderLayout();
+      switchPage('dashboard');
+    }
+
+    function logout() {
+      state.role = '';
+      document.getElementById('main-system').className = 'hidden flex h-screen overflow-hidden';
+      document.getElementById('login-page').className = 'min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-800 p-4';
+    }
+
+    function renderLayout() {
+      const config = rolesConfig[state.role];
+      document.getElementById('user-display-name').innerText = config.name;
+      document.getElementById('user-role-badge').innerText = config.roleName;
+
+      const navMenu = document.getElementById('nav-menu');
+      navMenu.innerHTML = '';
+      config.menus.map(menu => {
+        const btn = document.createElement('button');
+        btn.onclick = () => switchPage(menu.id);
+        btn.className = `flex items-center gap-3 w-full p-4 rounded-xl transition-all ${state.activeMenu === menu.id ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800 hover:text-white'}`;
+        btn.innerHTML = `
+          <span class="iconify text-xl" data-icon="${menu.icon}"></span>
+          <span class="font-medium">${menu.label}</span>
+        `;
+        navMenu.appendChild(btn);
+      });
+    }
+
+    function switchPage(pageId) {
+      state.activeMenu = pageId;
+      renderLayout();
+      const area = document.getElementById('content-area');
+      
+      if (state.role === 'student') {
+        if (pageId === 'dashboard') renderStudentDash(area);
+        if (pageId === 'tasks') renderStudentTasks(area);
+        if (pageId === 'scores') renderAbilityChart(area);
+      } else if (state.role === 'teacher') {
+        if (pageId === 'dashboard') renderTeacherDash(area);
+        if (pageId === 'assign') renderTeacherAssign(area);
+        if (pageId === 'grading') renderTeacherGrading(area);
+      } else {
+        if (pageId === 'dashboard') renderAdminDash(area);
+      }
+    }
+
+    // 学生端页面渲染
+    function renderStudentDash(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-in">
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <h3 class="text-slate-500 text-sm font-medium">待完成作业</h3>
+            <p class="text-4xl font-bold text-blue-600 mt-2">03</p>
+            <div class="mt-4 flex gap-2">
+              <span class="px-2 py-0.5 bg-orange-100 text-orange-600 text-xs rounded-full">2份即将截止</span>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <h3 class="text-slate-500 text-sm font-medium">平均达成度</h3>
+            <p class="text-4xl font-bold text-green-500 mt-2">86%</p>
+            <div class="mt-4 text-xs text-slate-400 italic">高于同专业 12.5%</div>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <h3 class="text-slate-500 text-sm font-medium">课程学习时长</h3>
+            <p class="text-4xl font-bold text-indigo-600 mt-2">124h</p>
+            <div class="mt-4 flex items-center gap-1 text-xs text-green-600">
+              <span class="iconify" data-icon="material-symbols:trending-up"></span>
+              <span>本周 +4h</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-lg mb-6 flex items-center gap-2">
+               <span class="w-1.5 h-6 bg-blue-600 rounded-full"></span>
+               OBE分类能力矩阵
+            </h3>
+            <div id="chart-ability" class="w-full h-80"></div>
+          </div>
+          <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+            <h3 class="font-bold text-lg mb-6 flex items-center gap-2">
+               <span class="w-1.5 h-6 bg-indigo-600 rounded-full"></span>
+               最新作业动态
+            </h3>
+            <div class="space-y-4">
+              <div class="p-4 bg-slate-50 rounded-2xl flex justify-between items-center group hover:bg-white hover:shadow-md transition-all cursor-pointer">
+                <div>
+                   <h4 class="font-semibold text-slate-800">深度学习期末综述报告</h4>
+                   <p class="text-xs text-slate-500 mt-1">课程：人工智能导论 | 截止：2026-01-15</p>
+                </div>
+                <span class="text-blue-600 iconify text-2xl group-hover:translate-x-1 transition-transform" data-icon="material-symbols:arrow-forward-rounded"></span>
+              </div>
+              <div class="p-4 bg-slate-50 rounded-2xl flex justify-between items-center group hover:bg-white hover:shadow-md transition-all cursor-pointer">
+                <div>
+                   <h4 class="font-semibold text-slate-800">算法复杂度分析周报</h4>
+                   <p class="text-xs text-slate-500 mt-1">课程：数据结构与算法 | 已批改：92分</p>
+                </div>
+                <span class="text-green-500 iconify text-2xl" data-icon="material-symbols:check-circle"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      initAbilityChart();
+    }
+
+    function initAbilityChart() {
+      const chartDom = document.getElementById('chart-ability');
+      if (!chartDom) return;
+      const myChart = echarts.init(chartDom);
+      const option = {
+        radar: {
+          indicator: [
+            { name: '理论基础', max: 100 },
+            { name: '实践操作', max: 100 },
+            { name: '创新思维', max: 100 },
+            { name: '团队协作', max: 100 },
+            { name: '自主学习', max: 100 }
+          ],
+          splitArea: { show: false }
+        },
+        series: [{
+          type: 'radar',
+          data: [{
+            value: [85, 78, 65, 92, 88],
+            name: '能力指标',
+            areaStyle: { color: 'rgba(59, 130, 246, 0.4)' },
+            lineStyle: { color: '#3b82f6' },
+            itemStyle: { color: '#3b82f6' }
+          }]
+        }]
+      };
+      myChart.setOption(option);
+    }
+
+    function renderTeacherDash(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 animate-slide-in">
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <span class="text-slate-400 text-xs uppercase tracking-wider font-bold">待批改作业</span>
+            <div class="text-3xl font-black mt-2">28</div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <span class="text-slate-400 text-xs uppercase tracking-wider font-bold">课程通过率</span>
+            <div class="text-3xl font-black mt-2 text-green-500">94.2%</div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <span class="text-slate-400 text-xs uppercase tracking-wider font-bold">异常预警学生</span>
+            <div class="text-3xl font-black mt-2 text-rose-500">03</div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+            <span class="text-slate-400 text-xs uppercase tracking-wider font-bold">已发布任务</span>
+            <div class="text-3xl font-black mt-2">15</div>
+          </div>
+        </div>
+        <div class="mt-8 bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+           <h3 class="font-bold text-lg mb-6">班级成绩正态分布图</h3>
+           <div id="teacher-main-chart" class="w-full h-96"></div>
+        </div>
+      `;
+      const chart = echarts.init(document.getElementById('teacher-main-chart'));
+      chart.setOption({
+        tooltip: { trigger: 'axis' },
+        xAxis: { type: 'category', data: ['0-60', '60-70', '70-80', '80-90', '90-100'] },
+        yAxis: { type: 'value' },
+        series: [{
+          data: [2, 12, 45, 30, 11],
+          type: 'bar',
+          itemStyle: { color: '#6366f1', borderRadius: [10, 10, 0, 0] }
+        }]
+      });
+    }
+
+    function renderAdminDash(container) {
+       container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-slide-in">
+           <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+              <h3 class="font-bold text-lg mb-4">系统健康指数</h3>
+              <div class="flex items-center gap-8">
+                 <div class="flex-1">
+                    <div class="h-4 w-full bg-slate-100 rounded-full overflow-hidden">
+                       <div class="h-full bg-blue-500 w-[98%]"></div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">服务器负载: 正常 (32%)</p>
+                 </div>
+                 <div class="text-3xl font-bold text-blue-600">98%</div>
+              </div>
+           </div>
+           <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+              <h3 class="font-bold text-lg mb-4">用户在线情况</h3>
+              <div class="flex gap-4">
+                 <div class="flex-1 bg-blue-50 p-4 rounded-2xl">
+                    <span class="block text-blue-600 text-2xl font-bold">1,240</span>
+                    <span class="text-xs text-blue-400">当前活跃学生</span>
+                 </div>
+                 <div class="flex-1 bg-indigo-50 p-4 rounded-2xl">
+                    <span class="block text-indigo-600 text-2xl font-bold">42</span>
+                    <span class="text-xs text-indigo-400">正在批改教师</span>
+                 </div>
+              </div>
+           </div>
+        </div>
+        <div class="mt-8 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+           <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+              <h3 class="font-bold text-lg">系统关键日志</h3>
+              <button class="text-blue-600 text-sm hover:underline">导出审计日志</button>
+           </div>
+           <table class="w-full text-left">
+              <thead class="bg-slate-50">
+                 <tr>
+                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">时间</th>
+                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">事件类型</th>
+                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">操作人</th>
+                    <th class="px-6 py-4 text-xs font-bold text-slate-500 uppercase">状态</th>
+                 </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                 <tr>
+                    <td class="px-6 py-4 text-sm text-slate-600">2026-01-06 14:20:11</td>
+                    <td class="px-6 py-4 text-sm font-medium">全局数据同步</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">系统进程</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-lg">成功</span></td>
+                 </tr>
+                 <tr>
+                    <td class="px-6 py-4 text-sm text-slate-600">2026-01-06 13:05:44</td>
+                    <td class="px-6 py-4 text-sm font-medium">配置更新-成绩权重</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">Admin_周</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-lg">成功</span></td>
+                 </tr>
+              </tbody>
+           </table>
+        </div>
+      `;
+    }
+
+    function renderAbilityChart(container) {
+      container.innerHTML = `
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 animate-slide-in">
+          <div class="mb-8">
+             <h3 class="text-2xl font-bold text-slate-800">OBE 能力达成情况</h3>
+             <p class="text-slate-500 mt-2">基于您本学期提交的 12 项任务进行的能力测算</p>
+          </div>
+          <div id="large-radar" class="w-full h-[500px]"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+             <div class="p-6 border border-blue-100 bg-blue-50/30 rounded-2xl">
+                <h4 class="font-bold text-blue-800">优势维度</h4>
+                <p class="text-sm text-blue-600 mt-2">团队协作 (92%)：你在多个项目大作业中展现了优秀的沟通能力。继续保持！</p>
+             </div>
+             <div class="p-6 border border-amber-100 bg-amber-50/30 rounded-2xl">
+                <h4 class="font-bold text-amber-800">改进建议</h4>
+                <p class="text-sm text-amber-600 mt-2">创新思维 (65%)：建议在下一次算法设计中尝试探索多种优化路径，不局限于标准解答。</p>
+             </div>
+          </div>
+        </div>
+      `;
+      const chart = echarts.init(document.getElementById('large-radar'));
+      chart.setOption({
+        color: ['#3b82f6'],
+        radar: {
+          indicator: [
+            { name: '科学素质', max: 100 },
+            { name: '伦理责任', max: 100 },
+            { name: '沟通能力', max: 100 },
+            { name: '工程知识', max: 100 },
+            { name: '终身学习', max: 100 },
+            { name: '问题分析', max: 100 }
+          ],
+          shape: 'circle',
+          axisLine: { lineStyle: { color: 'rgba(59, 130, 246, 0.2)' } },
+          splitLine: { lineStyle: { color: 'rgba(59, 130, 246, 0.2)' } }
+        },
+        series: [{
+          type: 'radar',
+          data: [{ value: [80, 95, 92, 70, 85, 75], name: '能力评价' }],
+          areaStyle: { color: 'rgba(59, 130, 246, 0.3)' }
+        }]
+      });
+    }
+
+    function renderStudentTasks(container) {
+      container.innerHTML = `
+        <div class="space-y-6 animate-slide-in">
+          <div class="flex justify-between items-center">
+             <h3 class="text-2xl font-bold text-slate-800">作业管理</h3>
+             <div class="flex gap-2">
+                <span class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm cursor-pointer hover:bg-slate-50 transition-colors">全部</span>
+                <span class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm cursor-pointer shadow-md">进行中</span>
+                <span class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm cursor-pointer hover:bg-slate-50 transition-colors">已完成</span>
+             </div>
+          </div>
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+             <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-400">共 3 项待提交任务</span>
+                <span class="text-xs text-blue-600">最新截止日期：2026-01-10</span>
+             </div>
+             <div class="divide-y divide-slate-100">
+                <div class="p-8 hover:bg-slate-50 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-6 group">
+                   <div class="flex gap-6 items-center">
+                      <div class="bg-blue-100 text-blue-600 p-4 rounded-2xl group-hover:bg-blue-600 group-hover:text-white transition-all">
+                         <span class="iconify text-3xl" data-icon="material-symbols:draw-outline"></span>
+                      </div>
+                      <div>
+                         <h4 class="text-lg font-bold">面向对象建模作业(UML图绘制)</h4>
+                         <p class="text-slate-500 text-sm mt-1">关联指标点：1.2 工程问题建模能力</p>
+                      </div>
+                   </div>
+                   <div class="flex items-center gap-6">
+                      <div class="text-right">
+                         <p class="text-xs text-slate-400">截止日期</p>
+                         <p class="text-sm font-semibold text-rose-500">2026-01-10 23:59</p>
+                      </div>
+                      <button class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-sm transition-all">去提交</button>
+                   </div>
+                </div>
+                <div class="p-8 hover:bg-slate-50 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-6 group">
+                   <div class="flex gap-6 items-center">
+                      <div class="bg-indigo-100 text-indigo-600 p-4 rounded-2xl group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                         <span class="iconify text-3xl" data-icon="material-symbols:terminal-rounded"></span>
+                      </div>
+                      <div>
+                         <h4 class="text-lg font-bold">Linux 内核编译实验报告</h4>
+                         <p class="text-slate-500 text-sm mt-1">关联指标点：2.1 系统开发与运维能力</p>
+                      </div>
+                   </div>
+                   <div class="flex items-center gap-6">
+                      <div class="text-right">
+                         <p class="text-xs text-slate-400">截止日期</p>
+                         <p class="text-sm font-semibold text-slate-800">2026-01-15 12:00</p>
+                      </div>
+                      <button class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-sm transition-all">去提交</button>
+                   </div>
+                </div>
+             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherAssign(container) {
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto bg-white p-10 rounded-3xl shadow-sm border border-slate-200 animate-slide-in">
+           <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+              <span class="iconify text-blue-600" data-icon="material-symbols:add-task-rounded"></span>
+              发布新作业任务
+           </h3>
+           <div class="space-y-6">
+              <div class="grid grid-cols-2 gap-6">
+                 <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">作业名称</label>
+                    <input type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 outline-none" placeholder="例如：数据库SQL综合练习">
+                 </div>
+                 <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">所属课程</label>
+                    <select class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 outline-none">
+                       <option>数据库系统概论</option>
+                       <option>Web前端开发</option>
+                    </select>
+                 </div>
+              </div>
+              <div>
+                 <label class="block text-sm font-semibold text-slate-700 mb-2">OBE 能力关联 (多选)</label>
+                 <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-bold border border-blue-200 cursor-pointer">理论理解</span>
+                    <span class="px-3 py-1.5 bg-slate-50 text-slate-400 rounded-lg text-xs font-bold border border-slate-200 cursor-pointer">代码实践</span>
+                    <span class="px-3 py-1.5 bg-slate-50 text-slate-400 rounded-lg text-xs font-bold border border-slate-200 cursor-pointer">文档撰写</span>
+                    <span class="px-3 py-1.5 bg-slate-50 text-slate-400 rounded-lg text-xs font-bold border border-slate-200 cursor-pointer">团队创新</span>
+                 </div>
+              </div>
+              <div>
+                 <label class="block text-sm font-semibold text-slate-700 mb-2">截止时间</label>
+                 <input type="datetime-local" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" value="2026-01-20T23:59">
+              </div>
+              <div>
+                 <label class="block text-sm font-semibold text-slate-700 mb-2">任务要求说明</label>
+                 <textarea rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 outline-none" placeholder="请输入详细的作业要求和评分标准..."></textarea>
+              </div>
+              <div class="pt-4">
+                 <button class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-blue-200 hover:scale-[1.02] active:scale-[0.98] transition-all">立即发布任务</button>
+              </div>
+           </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherGrading(container) {
+      container.innerHTML = `
+        <div class="space-y-6 animate-slide-in">
+           <div class="flex justify-between items-center">
+              <h3 class="text-2xl font-bold text-slate-800">批改列表 (待处理 28)</h3>
+           </div>
+           <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+              <table class="w-full text-left">
+                 <thead class="bg-slate-50">
+                    <tr>
+                       <th class="px-6 py-4 text-xs font-bold text-slate-500">学号</th>
+                       <th class="px-6 py-4 text-xs font-bold text-slate-500">姓名</th>
+                       <th class="px-6 py-4 text-xs font-bold text-slate-500">提交作业</th>
+                       <th class="px-6 py-4 text-xs font-bold text-slate-500">提交日期</th>
+                       <th class="px-6 py-4 text-xs font-bold text-slate-500">操作</th>
+                    </tr>
+                 </thead>
+                 <tbody class="divide-y divide-slate-100">
+                    <tr>
+                       <td class="px-6 py-4 text-sm font-medium">2023110243</td>
+                       <td class="px-6 py-4 text-sm">陈晓敏</td>
+                       <td class="px-6 py-4 text-sm text-blue-600 cursor-pointer underline">期中项目汇报.zip</td>
+                       <td class="px-6 py-4 text-sm text-slate-500">2026-01-05 22:15</td>
+                       <td class="px-6 py-4"><button class="text-indigo-600 text-sm font-bold hover:underline" onclick="alert('进入批改界面')">进入批改</button></td>
+                    </tr>
+                    <tr>
+                       <td class="px-6 py-4 text-sm font-medium">2023110287</td>
+                       <td class="px-6 py-4 text-sm">王杰强</td>
+                       <td class="px-6 py-4 text-sm text-blue-600 cursor-pointer underline">期中项目汇报.pdf</td>
+                       <td class="px-6 py-4 text-sm text-slate-500">2026-01-05 19:40</td>
+                       <td class="px-6 py-4"><button class="text-indigo-600 text-sm font-bold hover:underline" onclick="alert('进入批改界面')">进入批改</button></td>
+                    </tr>
+                 </tbody>
+              </table>
+           </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
